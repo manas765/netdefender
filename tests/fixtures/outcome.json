@@ -1,0 +1,12 @@
+{
+  "incident_id": "inc-001",
+  "rule_id": "rule-001",
+  "result": "SUCCESS",
+  "risk_before": 81.1,
+  "risk_after": 18.0,
+  "risk_reduction_pct": 77.8,
+  "availability_pct": 99.0,
+  "stable": true,
+  "windows_observed": 6,
+  "rolled_back": false
+}

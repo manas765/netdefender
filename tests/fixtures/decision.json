@@ -1,0 +1,20 @@
+{
+  "id": "dec-001",
+  "incident_id": "inc-001",
+  "candidates": [
+    {"action": "MONITOR", "rr": 0.20, "disruption": 0, "residual_risk": 64.88,
+     "affected_services": [], "alt_path_available": false, "feasible": false,
+     "rejected_reason": "residual risk above target"},
+    {"action": "RESTRICT", "rr": 0.75, "disruption": 10, "residual_risk": 20.275,
+     "affected_services": ["web-frontend"], "alt_path_available": false, "feasible": true,
+     "rejected_reason": null},
+    {"action": "ISOLATE", "rr": 0.95, "disruption": 80, "residual_risk": 4.055,
+     "affected_services": ["web-frontend", "db-gateway", "auth"], "alt_path_available": false,
+     "feasible": true, "rejected_reason": null}
+  ],
+  "chosen": "RESTRICT",
+  "alternative": "ISOLATE",
+  "explanation": "Restrict meets the residual-risk target with 10 disruption. Isolate would break 3 services (disruption 80).",
+  "manual_review": false,
+  "state": "RECOMMENDED"
+}
