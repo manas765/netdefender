@@ -1,0 +1,23 @@
+# Risk section of config/defaults.yaml (merge into the shared file)
+risk:
+  weights:            # must sum to 1
+    likelihood: 0.40
+    confidence: 0.30
+    asset: 0.20
+    impact: 0.10
+  band_edges:         # applied to the UNROUNDED score: <= low LOW, <= medium MEDIUM, <= high HIGH, else CRITICAL
+    low: 25
+    medium: 50
+    high: 75
+  asset_criticality:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90
+  impact_table:       # dependent-set size -> level; first row whose max_dependents >= size wins; null = no upper bound
+    - {max_dependents: 2, level: LOW}      # PLACEHOLDER thresholds, tune on topology
+    - {max_dependents: 5, level: MEDIUM}
+    - {max_dependents: null, level: HIGH}
+  impact_levels:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90

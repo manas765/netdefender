@@ -1,0 +1,14 @@
+# Replace with real GitHub usernames
+/traffic/      @MEMBER_A
+/detection/    @MEMBER_A
+/scenarios/    @MEMBER_A
+/risk/         @MEMBER_B
+/impact/       @MEMBER_B
+/defence/      @MEMBER_B
+/verify/       @MEMBER_B
+/audit/        @MEMBER_B
+/experiments/  @MEMBER_B
+/api/          @MEMBER_C
+/dashboard/    @MEMBER_C
+/core/         @MEMBER_A @MEMBER_B @MEMBER_C
+/config/       @MEMBER_A @MEMBER_B @MEMBER_C
