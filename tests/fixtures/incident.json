@@ -1,0 +1,12 @@
+{
+  "id": "inc-001",
+  "device_id": "dev-lab-01",
+  "anomaly_id": "anom-001",
+  "layer": "L4",
+  "created_ts": 1000.0,
+  "risk": {
+    "inputs": {"likelihood": 82, "confidence": 91, "asset": 60, "impact": 90},
+    "score": 81.1,
+    "severity": "CRITICAL"
+  }
+}

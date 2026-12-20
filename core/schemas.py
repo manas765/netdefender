@@ -1,4 +1,4 @@
-"""Typed records owned by Member B (Incident risk part). Frozen end of week 1; changes need all-three PR approval."""
+﻿"""Typed records owned by Member B (Incident risk part). Frozen end of week 1; changes need all-three PR approval."""
 from __future__ import annotations
 
 from enum import Enum
@@ -94,3 +94,102 @@ class RiskConfig(BaseModel):
         if any(b is None for b in bounds) or bounds != sorted(bounds):
             raise ValueError("impact_table bounds must be ascending, null only on the last row")
         return self
+
+
+# ---------------------------------------------------------------------------
+# Member B records: Incident, ActionCandidate, Decision, Rule, Outcome
+# ---------------------------------------------------------------------------
+
+
+class ActionType(str, Enum):
+    MONITOR = "MONITOR"
+    RESTRICT = "RESTRICT"
+    ISOLATE = "ISOLATE"
+
+
+class DecisionState(str, Enum):
+    RECOMMENDED = "RECOMMENDED"
+    SIMULATED = "SIMULATED"
+    APPROVED = "APPROVED"
+    APPLIED = "APPLIED"
+    VERIFYING = "VERIFYING"
+    SUCCESS = "SUCCESS"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+    ROLLED_BACK = "ROLLED_BACK"
+
+
+class OutcomeResult(str, Enum):
+    SUCCESS = "SUCCESS"
+    PARTIAL = "PARTIAL"
+    FAILED = "FAILED"
+
+
+class Incident(BaseModel):
+    """Produced by B (risk engine). Consumed by B and C."""
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    device_id: str
+    anomaly_id: str
+    layer: str                       # primary OSI layer from the mapper, e.g. "L4"
+    created_ts: float
+    risk: RiskResult                 # all four inputs, score, severity
+
+
+class ActionCandidate(BaseModel):
+    """One row of the selector's candidate table. D is disruption, never 'impact'."""
+    model_config = ConfigDict(frozen=True)
+
+    action: ActionType
+    rr: float = Field(ge=0, le=1)                # risk-reduction prior or calibrated
+    disruption: float = Field(ge=0, le=100)      # D(a)
+    residual_risk: float = Field(ge=0, le=100)   # R * (1 - rr)
+    affected_services: list[str] = Field(default_factory=list)
+    alt_path_available: bool = False
+    feasible: bool
+    rejected_reason: str | None = None
+
+
+class Decision(BaseModel):
+    """Produced by B (selector). Consumed by C (defence view) and experiments."""
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    incident_id: str
+    candidates: list[ActionCandidate]
+    chosen: ActionType | None = None
+    alternative: ActionType | None = None
+    explanation: str
+    manual_review: bool = False
+    state: DecisionState = DecisionState.RECOMMENDED
+
+
+class Rule(BaseModel):
+    """Enumerated action with validated params. The frontend can never send shell or firewall strings."""
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    incident_id: str
+    action: ActionType
+    target_device: str
+    dst_device: str | None = None
+    proto: str | None = None
+    dport: int | None = Field(default=None, ge=0, le=65535)
+    rate_limit_pps: float | None = Field(default=None, gt=0)
+
+
+class Outcome(BaseModel):
+    """Produced by B (verifier). Never SUCCESS from risk reduction alone."""
+    model_config = ConfigDict(frozen=True)
+
+    incident_id: str
+    rule_id: str
+    result: OutcomeResult
+    risk_before: float = Field(ge=0, le=100)
+    risk_after: float = Field(ge=0, le=100)
+    risk_reduction_pct: float
+    availability_pct: float = Field(ge=0, le=100)
+    stable: bool
+    windows_observed: int = Field(ge=0)
+    rolled_back: bool = False

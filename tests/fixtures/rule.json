@@ -1,0 +1,9 @@
+{
+  "id": "rule-001",
+  "incident_id": "inc-001",
+  "action": "RESTRICT",
+  "target_device": "dev-lab-01",
+  "proto": "tcp",
+  "dport": null,
+  "rate_limit_pps": 50.0
+}
