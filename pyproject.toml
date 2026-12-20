@@ -1,14 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "netdefender"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = [
-  "pydantic>=2",
-  "pyyaml",
-  "numpy",
-  "pandas",
-  "networkx",
-]
+dependencies = ["pydantic>=2", "pyyaml", "numpy", "pandas", "networkx"]
 
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis", "ruff", "mypy", "types-PyYAML"]
@@ -19,3 +17,6 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.setuptools.packages.find]
+include = ["core*", "risk*", "impact*", "traffic*", "detection*", "defence*", "verify*", "audit*", "experiments*", "api*"]
