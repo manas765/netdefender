@@ -21,3 +21,114 @@ risk:
     LOW: 25
     MEDIUM: 60
     HIGH: 90
+
+# Risk section of config/defaults.yaml (merge into the shared file)
+risk:
+  weights:            # must sum to 1
+    likelihood: 0.40
+    confidence: 0.30
+    asset: 0.20
+    impact: 0.10
+  band_edges:         # applied to the UNROUNDED score: <= low LOW, <= medium MEDIUM, <= high HIGH, else CRITICAL
+    low: 25
+    medium: 50
+    high: 75
+  asset_criticality:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90
+  impact_table:       # dependent-set size -> level; first row whose max_dependents >= size wins; null = no upper bound
+    - {max_dependents: 2, level: LOW}      # PLACEHOLDER thresholds, tune on topology
+    - {max_dependents: 5, level: MEDIUM}
+    - {max_dependents: null, level: HIGH}
+  impact_levels:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90
+
+impact:
+  monitor_overhead: 0.0        # measured inspection overhead, added to Monitor D
+  restrict_rule_overhead: 1.0  # per-rule overhead, added to Restrict D
+  reroute_penalty: 0.25        # fraction of a service's criticality counted when only an alternate path survives
+
+  # Risk section of config/defaults.yaml (merge into the shared file)
+risk:
+  weights:            # must sum to 1
+    likelihood: 0.40
+    confidence: 0.30
+    asset: 0.20
+    impact: 0.10
+  band_edges:         # applied to the UNROUNDED score: <= low LOW, <= medium MEDIUM, <= high HIGH, else CRITICAL
+    low: 25
+    medium: 50
+    high: 75
+  asset_criticality:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90
+  impact_table:       # dependent-set size -> level; first row whose max_dependents >= size wins; null = no upper bound
+    - {max_dependents: 2, level: LOW}      # PLACEHOLDER thresholds, tune on topology
+    - {max_dependents: 5, level: MEDIUM}
+    - {max_dependents: null, level: HIGH}
+  impact_levels:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90
+
+impact:
+  monitor_overhead: 0.0        # measured inspection overhead, added to Monitor D
+  restrict_rule_overhead: 1.0  # per-rule overhead, added to Restrict D
+  reroute_penalty: 0.25        # fraction of a service's criticality counted when only an alternate path survives
+
+selector:
+  a_min: 95            # minimum predicted availability (protected services), percent
+  r_target: 30         # residual risk must be <= this
+  eps: 0.000001        # guard for rr / max(D, eps)
+  profiles:            # action_profiles priors; calibration (E7) replaces these
+    MONITOR:  {rr: 0.20, provenance: prior}
+    RESTRICT: {rr: 0.75, provenance: prior}
+    ISOLATE:  {rr: 0.95, provenance: prior}
+
+# Risk section of config/defaults.yaml (merge into the shared file)
+risk:
+  weights:            # must sum to 1
+    likelihood: 0.40
+    confidence: 0.30
+    asset: 0.20
+    impact: 0.10
+  band_edges:         # applied to the UNROUNDED score: <= low LOW, <= medium MEDIUM, <= high HIGH, else CRITICAL
+    low: 25
+    medium: 50
+    high: 75
+  asset_criticality:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90
+  impact_table:       # dependent-set size -> level; first row whose max_dependents >= size wins; null = no upper bound
+    - {max_dependents: 2, level: LOW}      # PLACEHOLDER thresholds, tune on topology
+    - {max_dependents: 5, level: MEDIUM}
+    - {max_dependents: null, level: HIGH}
+  impact_levels:
+    LOW: 25
+    MEDIUM: 60
+    HIGH: 90
+
+impact:
+  monitor_overhead: 0.0        # measured inspection overhead, added to Monitor D
+  restrict_rule_overhead: 1.0  # per-rule overhead, added to Restrict D
+  reroute_penalty: 0.25        # fraction of a service's criticality counted when only an alternate path survives
+
+selector:
+  a_min: 95            # minimum predicted availability (protected services), percent
+  r_target: 30         # residual risk must be <= this
+  eps: 0.000001        # guard for rr / max(D, eps)
+  profiles:            # action_profiles priors; calibration (E7) replaces these
+    MONITOR:  {rr: 0.20, provenance: prior}
+    RESTRICT: {rr: 0.75, provenance: prior}
+    ISOLATE:  {rr: 0.95, provenance: prior}
+
+approval:
+  auto_approve: false   # experiments only; the operator approves in normal operation
+
+safe_mode:
+  max_consecutive_failures: 3   # validator failures in a row before falling back to Monitor-only

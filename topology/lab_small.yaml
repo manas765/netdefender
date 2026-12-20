@@ -1,0 +1,24 @@
+# Edge A -> B means B depends on A. Only verified edges count toward blast radius.
+name: lab_small
+nodes:
+  - {id: dev-lab-01, kind: device, protected: false}
+  - {id: web-01,     kind: server, protected: true}
+  - {id: db-01,      kind: server, protected: true}
+  - {id: auth-01,    kind: server, protected: true}
+  - {id: sw-01,      kind: switch, protected: false}
+  - {id: sw-02,      kind: switch, protected: false}
+  - {id: client-01,  kind: device, protected: false}
+edges:
+  - {src: db-01,      dst: web-01,    kind: verified, weight: 1.0}
+  - {src: auth-01,    dst: web-01,    kind: verified, weight: 1.0}
+  - {src: dev-lab-01, dst: web-01,    kind: verified, weight: 0.5}
+  - {src: web-01,     dst: sw-01,     kind: verified, weight: 1.0}
+  - {src: web-01,     dst: sw-02,     kind: verified, weight: 1.0}
+  - {src: sw-01,      dst: client-01, kind: verified, weight: 1.0}
+  - {src: sw-02,      dst: client-01, kind: verified, weight: 1.0}
+  - {src: dev-lab-01, dst: db-01,     kind: observed, weight: 0.2}
+services:            # legitimate services: provider -> client over verified edges
+  - {id: web-frontend, provider: web-01,     client: client-01, criticality: 80}
+  - {id: db-gateway,   provider: db-01,      client: web-01,    criticality: 90}
+  - {id: auth,         provider: auth-01,    client: web-01,    criticality: 70}
+  - {id: lab-feed,     provider: dev-lab-01, client: web-01,    criticality: 30}
