@@ -1,0 +1,12 @@
+pydantic>=2
+pyyaml
+numpy
+pandas
+networkx
+
+[dev]
+pytest
+hypothesis
+ruff
+mypy
+types-PyYAML
