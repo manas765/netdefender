@@ -193,3 +193,60 @@ class Outcome(BaseModel):
     stable: bool
     windows_observed: int = Field(ge=0)
     rolled_back: bool = False
+    
+# Member A records: FlowRecord, WindowFeatures, Anomaly
+
+# ---------------------------------------------------------------------------
+
+
+class FlowRecord(BaseModel):
+    """Produced by A (simulator or PCAP). label and is_legit are evaluation only; detectors never read them."""
+    model_config = ConfigDict(frozen=True)
+
+    ts: float
+    src: str
+    dst: str
+    proto: str
+    sport: int = Field(ge=0, le=65535)
+    dport: int = Field(ge=0, le=65535)
+    bytes: int = Field(ge=0)
+    packets: int = Field(ge=0)
+    tcp_flags: str = ""
+    direction: str
+    scenario_id: str
+    label: str | None = None         # evaluation only
+    is_legit: bool | None = None     # evaluation only
+
+
+class WindowFeatures(BaseModel):
+    """Produced by A (windowing) for one source and one window."""
+    model_config = ConfigDict(frozen=True)
+
+    src: str
+    window_start: float
+    window_end: float
+    conn_count: int = Field(ge=0)
+    packets_per_s: float = Field(ge=0)
+    bytes_per_s: float = Field(ge=0)
+    distinct_dsts: int = Field(ge=0)
+    distinct_ports: int = Field(ge=0)
+    syn_ratio: float = Field(ge=0, le=1)
+    failed_conns: int = Field(ge=0)
+
+
+class Anomaly(BaseModel):
+    """Produced by A (detectors). Consumed by B (risk) and C (dashboard)."""
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    device_id: str
+    rule: str                        # "fixed_rate", "ewma_rate", "port_scan"
+    magnitude: float = Field(ge=0, le=1)      # becomes L = magnitude x 100
+    confidence: float = Field(ge=0, le=100)   # heuristic, not a probability
+    observed: float
+    baseline: float | None = None
+    z: float | None = None
+    new_destinations: list[str] = Field(default_factory=list)
+    window_start: float
+    window_end: float
+    reasons: list[str] = Field(default_factory=list)   # feeds the Why-flagged view
