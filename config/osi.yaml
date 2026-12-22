@@ -1,0 +1,13 @@
+detectors:
+  fixed_rate:
+    primary: L4
+    related: [L3]
+    allowed_actions: [MONITOR, RESTRICT, ISOLATE]
+  ewma_rate:
+    primary: L4
+    related: [L3]
+    allowed_actions: [MONITOR, RESTRICT, ISOLATE]
+  port_scan:
+    primary: L4
+    related: [L3]
+    allowed_actions: [MONITOR, RESTRICT, ISOLATE]
