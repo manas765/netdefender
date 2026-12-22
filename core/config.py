@@ -23,6 +23,7 @@ class Windows(BaseModel):
 class FixedRate(BaseModel):
     model_config = ConfigDict(frozen=True)
     max_conns_per_min: float = Field(gt=0)
+    full_magnitude_multiple: float = Field(gt=1)
 
 
 class Ewma(BaseModel):

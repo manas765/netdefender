@@ -54,7 +54,8 @@ windows:
 
 detectors:
   fixed_rate:
-    max_conns_per_min: 120      # PLACEHOLDER, baseline only
+    max_conns_per_min: 300      # PLACEHOLDER, baseline only, tune in week 4
+    full_magnitude_multiple: 2.0     # PLACEHOLDER, baseline only
   ewma:
     alpha: 0.1
     z_threshold: 3.0
