@@ -1,0 +1,15 @@
+scenario_id: S0
+duration_s: 600
+diurnal_amplitude: 0.1
+diurnal_period_s: 600
+mean_bytes: 800
+mean_packets: 6
+ephemeral_port_min: 1024
+ephemeral_port_max: 65535
+hosts:
+  - {id: h1, ip: 10.0.0.1, rate_per_s: 2.0}
+  - {id: h2, ip: 10.0.0.2, rate_per_s: 1.5}
+  - {id: h3, ip: 10.0.0.3, rate_per_s: 3.0}
+servers:
+  - {id: srv1, ip: 10.0.1.1, ports: [80, 443]}
+  - {id: srv2, ip: 10.0.1.2, ports: [22, 53]}
