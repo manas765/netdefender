@@ -62,8 +62,10 @@ class EwmaDetector(Detector):
                 window_start=window.window_start,
                 window_end=window.window_end,
                 reasons=[
-                    f"connection rate {x:.0f}/min is {z:.1f} standard deviations above "
-                    f"the learned {b.mean:.0f}/min",
+                    (
+                        f"connection rate {x:.0f}/min is {z:.1f} standard deviations above "
+                        f"the learned {b.mean:.0f}/min"
+                    ),
                     f"above the threshold for {b.streak} windows in a row",
                 ],
             )
