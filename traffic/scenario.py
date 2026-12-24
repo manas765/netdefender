@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class HostSpec(BaseModel):
@@ -21,6 +22,44 @@ class ServerSpec(BaseModel):
     ports: list[int] = Field(min_length=1)
 
 
+class InjectorSpec(BaseModel):
+    """One attack, declared in scenario YAML."""
+    model_config = ConfigDict(frozen=True)
+
+    kind: Literal["rate_spike", "port_scan"]
+    src: str                                   # host id of the attacker
+    start_s: float = Field(ge=0)
+    duration_s: float = Field(gt=0)
+    # rate_spike only
+    rate_multiplier: float | None = Field(default=None, gt=1)
+    # port_scan only
+    target: str | None = None                  # server id
+    scan_ports_per_s: float | None = Field(default=None, gt=0)
+    probe_bytes: int | None = Field(default=None, ge=1)
+    port_min: int | None = Field(default=None, ge=0, le=65535)
+    port_max: int | None = Field(default=None, ge=0, le=65535)
+
+    @model_validator(mode="after")
+    def _check_fields(self):
+        if self.kind == "rate_spike":
+            if self.rate_multiplier is None:
+                raise ValueError("rate_spike needs rate_multiplier")
+            return self
+        needed = {
+            "target": self.target,
+            "scan_ports_per_s": self.scan_ports_per_s,
+            "probe_bytes": self.probe_bytes,
+            "port_min": self.port_min,
+            "port_max": self.port_max,
+        }
+        missing = [name for name, value in needed.items() if value is None]
+        if missing:
+            raise ValueError(f"port_scan needs {', '.join(missing)}")
+        if self.port_min is not None and self.port_max is not None and self.port_min > self.port_max:
+            raise ValueError("port_min must not be above port_max")
+        return self
+
+
 class Scenario(BaseModel):
     model_config = ConfigDict(frozen=True)
     scenario_id: str
@@ -33,6 +72,18 @@ class Scenario(BaseModel):
     ephemeral_port_max: int = Field(ge=0, le=65535)
     hosts: list[HostSpec] = Field(min_length=1)
     servers: list[ServerSpec] = Field(min_length=1)
+    injectors: list[InjectorSpec] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _check_injector_targets(self):
+        host_ids = {h.id for h in self.hosts}
+        server_ids = {s.id for s in self.servers}
+        for inj in self.injectors:
+            if inj.src not in host_ids:
+                raise ValueError(f"injector src '{inj.src}' is not a host")
+            if inj.kind == "port_scan" and inj.target not in server_ids:
+                raise ValueError(f"injector target '{inj.target}' is not a server")
+        return self
 
 
 def load_scenario(path: Path | str) -> Scenario:
