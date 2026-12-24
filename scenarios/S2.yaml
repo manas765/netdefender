@@ -1,0 +1,17 @@
+scenario_id: S2
+duration_s: 600
+diurnal_amplitude: 0.1
+diurnal_period_s: 600
+mean_bytes: 800
+mean_packets: 6
+ephemeral_port_min: 1024
+ephemeral_port_max: 65535
+hosts:
+  - {id: h1, ip: 10.0.0.1, rate_per_s: 2.0}
+  - {id: h2, ip: 10.0.0.2, rate_per_s: 1.5}
+  - {id: h3, ip: 10.0.0.3, rate_per_s: 3.0}
+servers:
+  - {id: srv1, ip: 10.0.1.1, ports: [80, 443]}
+  - {id: srv2, ip: 10.0.1.2, ports: [22, 53]}
+injectors:
+  - {kind: port_scan, src: h1, start_s: 400, duration_s: 60, target: srv1, scan_ports_per_s: 6.0, probe_bytes: 60, port_min: 1, port_max: 1024}
