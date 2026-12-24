@@ -57,11 +57,11 @@ detectors:
     max_conns_per_min: 300      # PLACEHOLDER, baseline only, tune in week 4
     full_magnitude_multiple: 2.0     # PLACEHOLDER, baseline only
   ewma:
-    alpha: 0.1
+    alpha: 0.02
     z_threshold: 3.0
     consecutive_windows: 2
     warmup_s: 300
-    std_floor: 0.5
+    std_floor: 2.0
     z_for_full_magnitude: 6.0
   port_scan:
     distinct_ports_threshold: 20
