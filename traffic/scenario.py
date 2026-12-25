@@ -22,17 +22,20 @@ class ServerSpec(BaseModel):
     ports: list[int] = Field(min_length=1)
 
 
+RATE_KINDS = ("rate_spike", "slow_ramp", "benign_burst", "mixed")
+SCAN_KINDS = ("port_scan", "mixed")
+
 class InjectorSpec(BaseModel):
-    """One attack, declared in scenario YAML."""
+    """One attack (or one harmless burst), declared in scenario YAML."""
     model_config = ConfigDict(frozen=True)
 
-    kind: Literal["rate_spike", "port_scan"]
+    kind: Literal["rate_spike", "port_scan", "slow_ramp", "mixed", "benign_burst"]
     src: str                                   # host id of the attacker
     start_s: float = Field(ge=0)
     duration_s: float = Field(gt=0)
-    # rate_spike only
+    # rate kinds. For slow_ramp this is the multiplier reached at the END of the ramp.
     rate_multiplier: float | None = Field(default=None, gt=1)
-    # port_scan only
+    # scan kinds
     target: str | None = None                  # server id
     scan_ports_per_s: float | None = Field(default=None, gt=0)
     probe_bytes: int | None = Field(default=None, ge=1)
@@ -41,22 +44,22 @@ class InjectorSpec(BaseModel):
 
     @model_validator(mode="after")
     def _check_fields(self):
-        if self.kind == "rate_spike":
-            if self.rate_multiplier is None:
-                raise ValueError("rate_spike needs rate_multiplier")
-            return self
-        needed = {
-            "target": self.target,
-            "scan_ports_per_s": self.scan_ports_per_s,
-            "probe_bytes": self.probe_bytes,
-            "port_min": self.port_min,
-            "port_max": self.port_max,
-        }
-        missing = [name for name, value in needed.items() if value is None]
-        if missing:
-            raise ValueError(f"port_scan needs {', '.join(missing)}")
-        if self.port_min is not None and self.port_max is not None and self.port_min > self.port_max:
-            raise ValueError("port_min must not be above port_max")
+        if self.kind in RATE_KINDS and self.rate_multiplier is None:
+            raise ValueError(f"{self.kind} needs rate_multiplier")
+        if self.kind in SCAN_KINDS:
+            needed = {
+                "target": self.target,
+                "scan_ports_per_s": self.scan_ports_per_s,
+                "probe_bytes": self.probe_bytes,
+                "port_min": self.port_min,
+                "port_max": self.port_max,
+            }
+            missing = [name for name, value in needed.items() if value is None]
+            if missing:
+                raise ValueError(f"{self.kind} needs {', '.join(missing)}")
+            lo, hi = self.port_min, self.port_max
+            if lo is not None and hi is not None and lo > hi:
+                raise ValueError("port_min must not be above port_max")
         return self
 
 
@@ -81,7 +84,7 @@ class Scenario(BaseModel):
         for inj in self.injectors:
             if inj.src not in host_ids:
                 raise ValueError(f"injector src '{inj.src}' is not a host")
-            if inj.kind == "port_scan" and inj.target not in server_ids:
+            if inj.kind in SCAN_KINDS and inj.target not in server_ids:
                 raise ValueError(f"injector target '{inj.target}' is not a server")
         return self
 

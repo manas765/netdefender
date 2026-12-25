@@ -8,7 +8,7 @@ import numpy as np
 
 from core.config import Config
 from core.schemas import FlowRecord, Rule
-from traffic.scenario import InjectorSpec, Scenario
+from traffic.scenario import RATE_KINDS, SCAN_KINDS, InjectorSpec, Scenario
 from traffic.seeding import SeedManager
 from traffic.source import TrafficSource
 
@@ -79,7 +79,7 @@ class Simulator(TrafficSource):
                     tcp_flags="S",
                     direction="out",
                     scenario_id=sc.scenario_id,
-                    label="port_scan",
+                    label=spec.kind,
                     is_legit=False,
                 )
             )
@@ -111,13 +111,19 @@ class Simulator(TrafficSource):
                     continue
                 host = host_by_id[spec.src]
                 rng = inj_rngs[i]
-                if spec.kind == "rate_spike":
+                legit = spec.kind == "benign_burst"
+
+                if spec.kind in RATE_KINDS:
                     mult = spec.rate_multiplier
                     assert mult is not None
-                    extra = (mult - 1) * host.rate_per_s * wobble * tick
+                    share = 1.0
+                    if spec.kind == "slow_ramp":
+                        share = (t0 - spec.start_s) / spec.duration_s
+                    extra = (mult - 1) * share * host.rate_per_s * wobble * tick
                     for _ in range(int(rng.poisson(extra))):
-                        batch.append(self._flow(rng, host.ip, t0, "rate_spike", False))
-                else:
+                        batch.append(self._flow(rng, host.ip, t0, spec.kind, legit))
+
+                if spec.kind in SCAN_KINDS:
                     assert spec.target is not None
                     target = server_by_id[spec.target]
                     probes = self._scan_batch(rng, spec, host.ip, target.ip, t0, probed[i])
